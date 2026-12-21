@@ -1,4 +1,5 @@
 """Read selected CIM properties in one Windows PowerShell process."""
+import ctypes
 import json
 import subprocess
 from pathlib import Path
@@ -13,19 +14,12 @@ function Read-Devices($class, $fields) {
             Select-Object -Property $fields
     } catch { return }
 }
-$mode = $null
-try {
-    $type = (Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control' -Name PEFirmwareType).PEFirmwareType
-    if ($type -eq 1) { $mode = 'BIOS' }
-    if ($type -eq 2) { $mode = 'UEFI' }
-} catch {}
 [ordered]@{
     cpu = @(Read-Devices Win32_Processor @('Name'))
     memory = @(Read-Devices Win32_PhysicalMemory @('Capacity'))
     gpu = @(Read-Devices Win32_VideoController @('Name'))
     disks = @(Read-Devices Win32_DiskDrive @('Model','Size'))
     board = @(Read-Devices Win32_BaseBoard @('Manufacturer','Product'))
-    firmware = $mode
 } | ConvertTo-Json -Depth 4 -Compress
 """
 
@@ -43,10 +37,23 @@ def normalize(data):
     }
 
 
+def boot_mode():
+    """Ask Windows which firmware interface started this session."""
+    value = ctypes.c_uint()
+    try:
+        if ctypes.windll.kernel32.GetFirmwareType(ctypes.byref(value)):
+            return {1: "BIOS", 2: "UEFI"}.get(value.value)
+    except (AttributeError, OSError):
+        pass
+    return None
+
+
 def collect():
     shell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
     output = subprocess.run(
         [str(shell), "-NoProfile", "-NonInteractive", "-Command", SCRIPT],
         capture_output=True, timeout=40, check=True,
     )
-    return normalize(json.loads(output.stdout.decode("utf-8-sig")))
+    data = json.loads(output.stdout.decode("utf-8-sig"))
+    data["firmware"] = boot_mode()
+    return normalize(data)
