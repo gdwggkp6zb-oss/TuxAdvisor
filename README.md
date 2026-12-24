@@ -1,38 +1,27 @@
-# TuxAdvisor
+# TuxAdvisor 0.2.0
 
-**0.1-dev · [Français](#français) · [MIT](LICENSE)**
+Inventaire matériel local pour Windows et Linux. Python 3.10+ requis. Aucune dépendance Python externe, aucun besoin de Git pour le ZIP. L’outil ne modifie ni les partitions ni le firmware. La recommandation de distributions viendra plus tard.
 
-TuxAdvisor helps people prepare for a move to Linux. This first command-line prototype inventories the computer it runs on. Distribution selection, upgrades and USB preparation are planned.
+## Démarrage
 
-## Quick start
+Décompresser toute l’archive dans un nouveau dossier, puis ouvrir le dossier contenant les deux lanceurs.
 
-Use Python 3.10+ from the repository root. No third-party packages or administrator privileges are required. Windows uses Windows PowerShell and CIM. Linux support is experimental.
+- Windows 11 → double-cliquer sur **Lancer-TuxAdvisor.cmd**. Autre possibilité dans PowerShell, `py -3 -m tuxadvisor`.
+- Ubuntu, Kubuntu, Debian et autres Linux avec Python 3.10+ → ouvrir un terminal dans ce dossier et saisir `sh Lancer-TuxAdvisor.sh`. Alternative avec `python3 -m tuxadvisor`. Aucun droit administrateur nécessaire.
+- Pour afficher le rapport en anglais, ajouter `--lang en` à la commande.
 
-```powershell
-git clone https://github.com/gdwggkp6zb-oss/TuxAdvisor.git
-cd TuxAdvisor
-py -3 -m tuxadvisor --lang en
-```
+## Lire le rapport
 
-On Linux, use `python3 -m tuxadvisor --lang en` after cloning. The report stays in the terminal. Review hardware details before sharing them publicly.
+Chaque disque et chaque GPU a sa propre ligne. iGPU désigne un circuit intégré et dGPU une carte dédiée. Les étiquettes sont des estimations fondées sur les noms reconnus. Une absence d’étiquette indique que le rôle reste à vérifier. La VRAM dépend des données du pilote, et peut inclure une réserve de mémoire partagée sur certains circuits. Le type SSD ou HDD sous Linux est estimé selon le bus et l’indicateur de rotation.
 
-Windows reports installed memory when all module capacities are available. Linux reports usable memory and PCI graphics IDs. Unknown means the value could not be established. In a VM or WSL, results describe the environment visible to the process.
+Windows utilise PowerShell et CIM, la capacité des modules mémoire et les propriétés du pilote. Sous Linux, la RAM utilisable peut être inférieure à la capacité installée. Les outils facultatifs lspci, lsblk et nvidia-smi enrichissent le rapport. Sans eux, les identifiants PCI peuvent remplacer les noms commerciaux. Certains GPU ARM hors PCI ne sont pas visibles. Le modèle dépend des données du constructeur.
 
-[Scope, validation and roadmap](docs/plan.md)
+Architecture indique la plateforme visible du système. Python indique la cible de l’interpréteur, estimée sous Linux. Une machine virtuelle ou WSL peut masquer le matériel réel. La reconnaissance des architectures ARM, RISC-V, PowerPC ou LoongArch ne garantit aucune compatibilité avec une distribution. macOS n’est pas pris en charge.
 
-## Français
+Un état Secure Boot inconnu ne signifie pas désactivé. Les informations inaccessibles restent inconnues. Relire le rapport avant tout partage.
 
-TuxAdvisor aide à préparer une migration vers Linux. Ce prototype en ligne de commande affiche l’inventaire du PC. Le choix de la distribution, les conseils matériels et la préparation USB sont prévus pour la suite.
+## English
 
-Avec Git et Python 3.10 ou plus récent, reprends les deux premières commandes ci-dessus, puis lance le programme depuis le dossier TuxAdvisor.
+Extract the entire ZIP. Run Lancer-TuxAdvisor.cmd on Windows or `sh Lancer-TuxAdvisor.sh --lang en` on Linux. Requires Python 3.10+. Hardware inventory only. GPU roles and drive types are estimates. Missing firmware or driver details remain unknown.
 
-| Système | Inventaire | Tests |
-| --- | --- | --- |
-| Windows 11 | `py -3 -m tuxadvisor` | `py -3 -m unittest discover -s tests -v` |
-| Linux expérimental | `python3 -m tuxadvisor` | `python3 -m unittest discover -s tests -v` |
-
-Aucune bibliothèque externe ni élévation de privilèges nécessaire. Le rapport reste dans le terminal. Relis-le avant tout partage public.
-
-Sous Windows, PowerShell interroge CIM pour identifier les composants et additionner la capacité des barrettes. Sous Linux, la RAM correspond à la mémoire utilisable et les cartes graphiques apparaissent sous forme d’identifiants PCI. « Inconnu » indique une donnée indisponible. Dans WSL ou une machine virtuelle, seuls les composants exposés au système invité sont visibles.
-
-[Cahier des charges, validation et feuille de route](docs/plan.md)
+[Tests et feuille de route](docs/plan.md) · [MIT](LICENSE)
