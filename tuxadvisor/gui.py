@@ -226,6 +226,7 @@ class InventoryWindow:
         if status == "done":
             self.snapshot = result
         self.recommendations.invalidate()
+        self.upgrades.refresh()
         self.render()
         if status == "failed":
             messagebox.showerror("TuxAdvisor", f'{COPY[self.lang]["failed"]}: {result}', parent=self.root)
