@@ -116,5 +116,74 @@ class GuiSmokeTest(unittest.TestCase):
             time.sleep(.02)
         self.assertEqual(win.state, "done")
         self.assertIn("Mémoire", win.upgrades.detail.get("1.0", "end"))
+        # Exercise the ISO tab without Internet or multi-GB downloads.
+        import threading
+        from tuxadvisor.iso import Progress, Result, ISOError
+        pane = win.iso
+        win.notebook.select(pane)
+        self.assertIn("x86-64", pane.native.cget("text"))
+        pane.arch.current(3)  # legacy x86
+        pane.filter()
+        self.assertEqual({s.catalog_id for s in pane.options}, {"antix-26.1","opensuse-tumbleweed"})
+        self.assertEqual(str(pane.download_button.cget("state")), "normal")
+        pane.arch.current(2)  # ARM64
+        pane.filter()
+        self.assertEqual({source.arch for source in pane.options}, {"ARM64"})
+        pane.arch.current(1)  # x86-64
+        pane.filter()
+        self.assertEqual(len({s.catalog_id for s in pane.options}), 14)
+        # Deep links from catalogue and recommendations never start network work.
+        cat.tree.selection_set("bazzite")
+        cat.open_iso()
+        self.assertEqual(win.notebook.select(), str(pane))
+        self.assertEqual(pane.current.catalog_id, "bazzite")
+        self.assertEqual(str(pane.download_button.cget("state")), "disabled")
+        with patch("tuxadvisor.iso_gui.webbrowser.open", return_value=True) as browser:
+            pane.open_website()
+            browser.assert_called_once_with("https://bazzite.gg/")
+        pane.clear_entry()
+        win.recommendations.refresh()
+        chosen = next((i for i,r in enumerate(win.recommendations.results) if r["score"] is not None))
+        win.recommendations.tree.selection_set(str(chosen))
+        win.recommendations.show_detail()
+        win.recommendations.open_iso()
+        self.assertEqual(pane.entry["id"], win.recommendations.results[chosen]["entry"]["id"])
+        self.assertEqual(pane.arch.current(), 1)
+        pane.clear_entry()
+        pane.arch.current(1)
+        pane.filter()
+        pane.source.current(next(i for i,s in enumerate(pane.options) if s.id == "ubuntu-amd64"))
+        pane.on_source()
+        self.assertEqual(pane.current.catalog_id, "ubuntu-26.04")
+        def wait_iso():
+            deadline = time.monotonic() + 5
+            while pane.busy and time.monotonic() < deadline:
+                root.update()
+                time.sleep(.02)
+            self.assertFalse(pane.busy)
+        def synthetic_download(source, target, cancel, progress):
+            progress(Progress("transfer", 100, 100, 100))
+            progress(Progress("verify", 100, 100, 100))
+            return Result(Path(target) / "fixture.iso", "f"*64, 100)
+        with TemporaryDirectory() as tmp:
+            pane.download_fn = synthetic_download
+            pane.start("download", tmp)
+            wait_iso()
+            self.assertIn("SHA-256 conforme", pane.detail.get("1.0", "end"))
+            self.assertEqual(float(pane.bar.cget("value")), 100)
+            win.language.current(1)
+            win.change_language()
+            self.assertIn("SHA-256 matches", pane.detail.get("1.0", "end"))
+            self.assertEqual(pane.arch.current(), 1)
+            def cancellable(source, target, cancel, progress):
+                if not cancel.wait(3):
+                    raise AssertionError("Cancellation not requested")
+                raise ISOError("cancelled")
+            pane.download_fn = cancellable
+            pane.start("download", tmp)
+            pane.cancel()
+            wait_iso()
+            self.assertIn("Operation cancelled", pane.detail.get("1.0", "end"))
+            self.assertEqual(str(pane.download_button.cget("state")), "normal")
         # Check the close path; cleanup also handles earlier failures.
         win.close()

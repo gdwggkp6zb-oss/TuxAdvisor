@@ -28,9 +28,10 @@ WORDS={
 
 
 class CatalogPane(ttk.Frame):
-    def __init__(self,parent,lang):
+    def __init__(self,parent,lang,open_iso=None):
         super().__init__(parent,padding=10)
         self.lang=lang
+        self.iso_callback=open_iso
         self.data=None
         self.load_error=None
         try:
@@ -101,6 +102,8 @@ class CatalogPane(ttk.Frame):
         self.details.grid(row=0,column=1,padx=(4,4))
         self.website=ttk.Button(action,command=self.open_website)
         self.website.grid(row=0,column=2,padx=(4,0))
+        self.iso_button=ttk.Button(action,command=self.open_iso)
+        self.iso_button.grid(row=1,column=1,columnspan=2,sticky="e",pady=(4,0))
         self.note=ttk.Label(self,justify="left",wraplength=500)
         self.note.grid(row=4,column=0,sticky="ew")
         self.bind("<Configure>",self.resize)
@@ -117,6 +120,7 @@ class CatalogPane(ttk.Frame):
         self.reset_button.configure(text=w["reset"])
         self.details.configure(text=w["details"])
         self.website.configure(text=w["website"])
+        self.iso_button.configure(text="Télécharger ISO…" if lang=="fr" else "Get ISO…")
         for key,box in self.filters.items():
             previous=max(0,box.current())
             self.labels[key].configure(text=w[key])
@@ -181,6 +185,12 @@ class CatalogPane(ttk.Frame):
         state="normal" if self.selected() else "disabled"
         self.details.configure(state=state)
         self.website.configure(state=state)
+        self.iso_button.configure(state=state if self.iso_callback else "disabled")
+
+    def open_iso(self,entry=None):
+        e=entry or self.selected()
+        if e and self.iso_callback:
+            self.iso_callback(e, self.select_value("arch"))
 
     def open_website(self,entry=None):
         e=entry or self.selected()

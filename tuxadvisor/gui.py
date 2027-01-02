@@ -8,6 +8,7 @@ from .gui_layout import row_height
 from .catalog_gui import CatalogPane
 from .recommend_gui import RecommendPane
 from .upgrades_gui import UpgradePane
+from .iso_gui import ISOPane, WORDS as ISO_WORDS
 from . import __version__
 from .hardware import runtime
 from .inventory import collect
@@ -43,6 +44,7 @@ class InventoryWindow:
         self.state = "ready"
         self.results = Queue()
         self.closed = False
+        self.closing = False
         self.poll_id = None
         root.title(f"TuxAdvisor Community {__version__}")
         root.minsize(650, 400)
@@ -71,15 +73,18 @@ class InventoryWindow:
         self.notebook = ttk.Notebook(outer)
         self.notebook.pack(fill="both",expand=True)
         hardware = ttk.Frame(self.notebook,padding=8)
-        self.catalog = CatalogPane(self.notebook,lang)
+        self.catalog = CatalogPane(self.notebook,lang,self.open_iso)
         self.notebook.add(hardware,text=COPY[lang]["hardware_tab"])
         self.notebook.add(self.catalog,text=COPY[lang]["catalog_tab"])
 
-        self.recommendations = RecommendPane(self.notebook, lang, lambda: self.snapshot[0] if self.snapshot else None)
+        self.recommendations = RecommendPane(self.notebook, lang, lambda: self.snapshot[0] if self.snapshot else None, self.open_iso)
         self.notebook.add(self.recommendations, text="Recommandations" if lang=="fr" else "Recommendations")
 
         self.upgrades = UpgradePane(self.notebook, lang, lambda: self.snapshot[0] if self.snapshot else None)
         self.notebook.add(self.upgrades, text="Optimisations" if lang=="fr" else "Upgrades")
+
+        self.iso = ISOPane(self.notebook, lang, lambda: self.snapshot[0] if self.snapshot else None)
+        self.notebook.add(self.iso, text="ISO")
 
         actions = ttk.Frame(hardware)
         actions.pack(fill="x", pady=(0, 12))
@@ -127,6 +132,11 @@ class InventoryWindow:
         hardware.bind("<Configure>", self.resize_notes)
         self.render()
 
+    def open_iso(self, entry, architecture=None):
+        native = self.snapshot[0].get("native") if self.snapshot else None
+        self.iso.select_entry(entry, architecture or native)
+        self.notebook.select(self.iso)
+
     def update_tree_style(self):
         # Both regular values and bold category labels must fit, including
         # ascenders/descenders and padding. Tk font metrics are in pixels.
@@ -149,10 +159,12 @@ class InventoryWindow:
         self.recommendations.set_language(self.lang)
         self.notebook.tab(3, text="Optimisations" if self.lang=="fr" else "Upgrades")
         self.upgrades.set_language(self.lang)
+        self.iso.set_language(self.lang)
         self.render()
 
     def render(self):
         self.update_tree_style()
+        self.iso.update_native()
         words = COPY[self.lang]
         self.subtitle.configure(text=words["subtitle"])
         self.scan_button.configure(text=words["scan"], state="disabled" if self.state == "scanning" else "normal")
@@ -250,6 +262,14 @@ class InventoryWindow:
             messagebox.showerror("TuxAdvisor", f'{words["export_error"]}: {error}', parent=self.root)
 
     def close(self):
+        if self.iso.busy:
+            if not self.closing:
+                if not messagebox.askyesno("TuxAdvisor", ISO_WORDS[self.lang]["close"], parent=self.root):
+                    return
+                self.closing = True
+                self.iso.cancel()
+            self.root.after(100, self.close)
+            return
         self.closed = True
         if self.poll_id is not None:
             self.root.after_cancel(self.poll_id)
