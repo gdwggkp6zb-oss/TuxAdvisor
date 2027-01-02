@@ -1,6 +1,15 @@
-# TuxAdvisor Community 0.7.0
+# TuxAdvisor Community 0.8.0
 
 Prototype d'inventaire matériel en vue d'une migration Linux. Windows et Linux, Python 3.10+. **Aucune modification de partition, du firmware ou des paramètres système.** Le catalogue des distributions est disponible hors ligne. Le moteur de recommandation et les pistes d’amélioration fonctionnent hors ligne, sans certifier la compatibilité.
+
+## Nouveautés 0.8.0
+
+- Cinquième onglet **ISO** : téléchargement HTTPS depuis des sources officielles intégrées, architecture cible, dossier de destination, progression/débit et annulation.
+- Ubuntu 26.04 LTS (x86-64, ARM64), Kubuntu, Xubuntu et Lubuntu 26.04 LTS (x86-64), Debian 13 netinst (x86-64, ARM64). Les autres distributions restent consultables dans le catalogue.
+- Lit le manifeste SHA256SUMS officiel à la demande et sélectionne la version ponctuelle la plus récente qui correspond à la source. Vérifie également une ISO locale dont le nom figure dans le manifeste actuel.
+- SHA-256 vérifié après téléchargement puis relecture du fichier sur disque ; aucun écrasement, aucun téléchargement automatique, aucun accès aux périphériques USB. La signature OpenPGP n'est pas vérifiée : la concordance SHA-256 ne constitue pas une authentification indépendante de l'éditeur.
+- CLI sans Tkinter : `python3 -m tuxadvisor --iso-list`, `python3 -m tuxadvisor --iso-download debian-amd64 --destination .` ou `python3 -m tuxadvisor --iso-verify debian-amd64 --iso-file /chemin/image.iso` (remplacer le nom par celui de l'ISO exacte).
+- Voir [ISO : fonctionnement, sécurité, limites et validation](docs/iso.md). Les tests automatiques utilisent des données synthétiques et n'effectuent pas de téléchargement multi-Go.
 
 ## Nouveautés 0.7.0
 
@@ -23,14 +32,14 @@ Troisième onglet : recommandations hors ligne, score heuristique sur 100 et exp
 - Catalogue local JSON versionné avec date de vérification ; indicateur de vieillissement à 90 jours.
 - Correctif 0.4.1 conservé : hauteur des lignes calculée sur la police réelle, colonnes ajustées et défilement. Les onglets d’inventaire et de catalogue réutilisent ce principe.
 
-Le catalogue ne détermine pas automatiquement la compatibilité avec ton PC. Il ne garantit pas les pilotes, le démarrage ou les périphériques. Les informations sans source suffisante restent inconnues, non estimées. Les liens officiels s'ouvrent seulement à la demande ; aucune ISO n'est téléchargée par TuxAdvisor.
+Le catalogue ne détermine pas automatiquement la compatibilité avec ton PC. Il ne garantit pas les pilotes, le démarrage ou les périphériques. Les informations sans source suffisante restent inconnues, non estimées. Les liens officiels s'ouvrent seulement à la demande ; seuls les téléchargements explicitement lancés dans l'onglet ISO ou via la CLI génèrent un transfert.
 
 ## Démarrer l'interface graphique
 
-Cloner le dépôt GitHub ou décompresser l'archive source dans un dossier neuf. Pour récupérer la branche de test 0.7 :
+Cloner le dépôt GitHub ou décompresser l'archive source dans un dossier neuf. Pour récupérer la branche de test 0.8 :
 
 ```sh
-git clone --branch dev/0.7 https://github.com/gdwggkp6zb-oss/TuxAdvisor.git
+git clone --branch dev/0.8 https://github.com/gdwggkp6zb-oss/TuxAdvisor.git
 cd TuxAdvisor
 ```
 

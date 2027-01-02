@@ -12,7 +12,7 @@ Objectif : aider à choisir, vérifier et préparer une installation Linux sur u
 | 0.5 | Catalogue versionné des distributions (sources officielles, architecture, support) |
 | 0.6 | Recommandations explicables selon le matériel et les usages |
 | 0.7 | Pistes d’améliorations matérielles hors ligne et validation |
-| 0.8 | Téléchargement et vérification des images ISO |
+| 0.8 | Téléchargement HTTPS et vérification SHA-256 des images ISO |
 | 0.9 | Préparation de clés USB avec confirmation explicite du support, aucun effacement implicite |
 | 1.0 | Première version stable après validation et packaging par plateforme |
 
@@ -27,3 +27,6 @@ Un test sans écran ou un test sous écran virtuel ne constitue pas une validati
 Voir [architecture](architecture.md), [catalogue](catalogue.md) et [validation V0.5](validation-v05.md).
 
 Validation 0.7 : voir [fiche de tests](validation-v07.md).
+
+Validation 0.7 : GNOME et KDE Plasma confirmés par le porteur du projet ; Windows et Xvfb automatisés réussis.
+Validation 0.8 : voir [ISO](iso.md).

@@ -1,4 +1,4 @@
-# Architecture — Community 0.7
+# Architecture — Community 0.8
 
 ## Frontières techniques
 
@@ -13,6 +13,7 @@
 - gui_layout.py : dimensionnement des lignes selon les métriques de la police, partagé entre inventaire et catalogue.
 - recommend.py / recommend_gui.py : classement heuristique des distributions et explication des critères.
 - upgrades.py / upgrades_gui.py : moteur pur de pistes d’amélioration et présentation bilingue, sans interrogation matérielle supplémentaire.
+- iso.py / iso_gui.py : sources HTTPS intégrées, manifeste SHA256SUMS, transfert cancellable en arrière-plan, vérification sur disque et publication sans écrasement.
 - __main__.py : CLI, conservée pour les machines sans interface graphique.
 
 Les plateformes Windows x64/ARM64 et Linux x64 constituent la priorité. Linux 32 bits et ARM64 restent à qualifier sur de vraies machines ; les anciennes distributions doivent disposer de Python 3.10+ et, pour l'interface, de Tk. macOS Intel et Apple Silicon : adaptés ultérieurement, avec tests physiques. Les noms d'architectures reconnus ne sont pas une certification de compatibilité.

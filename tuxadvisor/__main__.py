@@ -9,6 +9,7 @@ from .inventory import collect, UnsupportedSystem
 from .presentation import report as format_report
 from .export import VERSION, save, compare
 from .upgrades import assess, format_assessment
+from . import iso
 from .recommend import USES
 from .catalog import load_catalog, filter_entries, entry_text, freshness_text, CHANNELS, architecture
 
@@ -28,6 +29,11 @@ def main(argv=None):
     mode.add_argument("--catalog", action="store_true", help="Browse the offline distribution catalog")
     mode.add_argument("--catalog-json", action="store_true", help="Print filtered catalog JSON")
     mode.add_argument("--upgrades", action="store_true", help="Show local hardware upgrade guidance")
+    mode.add_argument("--iso-list", action="store_true", help="List integrated ISO sources (offline)")
+    mode.add_argument("--iso-download", choices=tuple(iso.BY_ID), metavar="SOURCE")
+    mode.add_argument("--iso-verify", choices=tuple(iso.BY_ID), metavar="SOURCE")
+    parser.add_argument("--destination", metavar="DIRECTORY", help="ISO destination folder")
+    parser.add_argument("--iso-file", metavar="FILE", help="Existing ISO to verify")
     parser.add_argument("--usage", choices=USES, help="Intended use (with --upgrades)")
     parser.add_argument("--arch", help="Filter catalog by offered architecture")
     parser.add_argument("--desktop", help="Filter catalog by desktop")
@@ -43,9 +49,39 @@ def main(argv=None):
         parser.error("--detail requires --catalog")
     if args.usage and not args.upgrades:
         parser.error("--usage requires --upgrades")
+    if bool(args.iso_download) != bool(args.destination):
+        parser.error("--iso-download requires --destination and vice versa")
+    if bool(args.iso_verify) != bool(args.iso_file):
+        parser.error("--iso-verify requires --iso-file and vice versa")
     fr = args.lang == "fr"
     system = platform.system()
     try:
+        if args.iso_list:
+            for source in iso.SOURCES:
+                print(f"{source.id:<20} {source.name} | {source.arch} | {source.directory}")
+            return 0
+        if args.iso_download or args.iso_verify:
+            # Print progress on stderr; stdout contains the result only.
+            def progress(p):
+                phases = {"manifest": "Sommes officielles" if fr else "Official checksums",
+                          "transfer": "Téléchargement" if fr else "Downloading",
+                          "verify": "Vérification" if fr else "Verifying"}
+                line = phases[p.phase]
+                if p.phase != "manifest":
+                    line += f" | {p.received / 2**20:.1f} MiB"
+                    if p.total:
+                        line += f"/ {p.total / 2**20:.1f} MiB ({100*p.received/p.total:.1f}%)"
+                    line += f" | {p.rate / 2**20:.1f} MiB/s"
+                print(line, file=sys.stderr)
+            if args.iso_download:
+                result = iso.download(iso.BY_ID[args.iso_download], args.destination, progress=progress)
+            else:
+                result = iso.verify(iso.BY_ID[args.iso_verify], args.iso_file, progress=progress)
+            print(result.path)
+            print("SHA-256:", result.sha256)
+            print("Intégrité conforme (HTTPS), signature OpenPGP non vérifiée." if fr else
+                  "Integrity matches (HTTPS), OpenPGP signature not verified.")
+            return 0
         if args.gui:
             try:
                 from .gui import launch
@@ -86,6 +122,12 @@ def main(argv=None):
         print(output)
         if args.export:
             save(args.export, data, system, runtime(), output)
+    except KeyboardInterrupt:
+        print("Annulé" if fr else "Cancelled", file=sys.stderr)
+        return 130
+    except iso.ISOError as error:
+        print(("Échec ISO" if fr else "ISO failed") + ": " + error.code, file=sys.stderr)
+        return 1
     except UnsupportedSystem:
         print("Système non pris en charge" if fr else "Unsupported system", file=sys.stderr)
         return 2

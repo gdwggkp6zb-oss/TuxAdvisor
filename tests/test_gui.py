@@ -116,5 +116,50 @@ class GuiSmokeTest(unittest.TestCase):
             time.sleep(.02)
         self.assertEqual(win.state, "done")
         self.assertIn("Mémoire", win.upgrades.detail.get("1.0", "end"))
+        # Exercise the ISO tab without Internet or multi-GB downloads.
+        import threading
+        from tuxadvisor.iso import Progress, Result, ISOError
+        pane = win.iso
+        win.notebook.select(pane)
+        self.assertIn("x86-64", pane.native.cget("text"))
+        pane.arch.current(3)  # x86 has no integrated ISO
+        pane.filter()
+        self.assertEqual(str(pane.download_button.cget("state")), "disabled")
+        pane.arch.current(2)  # ARM64
+        pane.filter()
+        self.assertEqual({source.arch for source in pane.options}, {"ARM64"})
+        pane.arch.current(1)  # x86-64
+        pane.filter()
+        self.assertEqual(len(pane.options), 5)
+        def wait_iso():
+            deadline = time.monotonic() + 5
+            while pane.busy and time.monotonic() < deadline:
+                root.update()
+                time.sleep(.02)
+            self.assertFalse(pane.busy)
+        def synthetic_download(source, target, cancel, progress):
+            progress(Progress("transfer", 100, 100, 100))
+            progress(Progress("verify", 100, 100, 100))
+            return Result(Path(target) / "fixture.iso", "f"*64, 100)
+        with TemporaryDirectory() as tmp:
+            pane.download_fn = synthetic_download
+            pane.start("download", tmp)
+            wait_iso()
+            self.assertIn("SHA-256 conforme", pane.detail.get("1.0", "end"))
+            self.assertEqual(float(pane.bar.cget("value")), 100)
+            win.language.current(1)
+            win.change_language()
+            self.assertIn("SHA-256 matches", pane.detail.get("1.0", "end"))
+            self.assertEqual(pane.arch.current(), 1)
+            def cancellable(source, target, cancel, progress):
+                if not cancel.wait(3):
+                    raise AssertionError("Cancellation not requested")
+                raise ISOError("cancelled")
+            pane.download_fn = cancellable
+            pane.start("download", tmp)
+            pane.cancel()
+            wait_iso()
+            self.assertIn("Operation cancelled", pane.detail.get("1.0", "end"))
+            self.assertEqual(str(pane.download_button.cget("state")), "normal")
         # Check the close path; cleanup also handles earlier failures.
         win.close()
