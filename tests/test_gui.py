@@ -152,6 +152,8 @@ class GuiSmokeTest(unittest.TestCase):
         pane.clear_entry()
         pane.arch.current(1)
         pane.filter()
+        pane.source.current(next(i for i,s in enumerate(pane.options) if s.id == "ubuntu-amd64"))
+        pane.on_source()
         self.assertEqual(pane.current.catalog_id, "ubuntu-26.04")
         def wait_iso():
             deadline = time.monotonic() + 5
