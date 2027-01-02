@@ -66,9 +66,9 @@ def main():
     target.mkdir(parents=True, exist_ok=False)
     run(sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--onefile",
         "--name", "TuxAdvisor", "--paths", str(ROOT),
-        "--add-data", "tuxadvisor/data/distributions.json:tuxadvisor/data",
+        "--add-data", str(ROOT / "tuxadvisor/data/distributions.json") + ":tuxadvisor/data",
         "--distpath", str(target), "--workpath", str(ROOT / "build" / args.target),
-        "--specpath", str(ROOT / "build"), "packaging/entry.py")
+        "--specpath", str(ROOT / "build"), str(ROOT / "packaging/entry.py"))
     executable = target / ("TuxAdvisor.exe" if sys.platform == "win32" else "TuxAdvisor")
     # Real binary execution; ensure the result is frozen, not the source script.
     prefix = ["xvfb-run", "-a"] if sys.platform == "linux" else []
