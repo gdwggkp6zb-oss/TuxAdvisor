@@ -24,7 +24,7 @@ class Response(io.BytesIO):
 
 def fake_opener(payload=PAYLOAD, checksum=DIGEST, length=len(PAYLOAD), name=FILENAME):
     def opener(source, filename):
-        if filename == "SHA256SUMS":
+        if filename == source.manifest_name:
             return Response(f"{checksum} *{name}\n".encode())
         assert filename == name
         return Response(payload, length)
@@ -35,11 +35,58 @@ class ISOTests(unittest.TestCase):
     def test_curated_source_matches_catalog(self):
         from tuxadvisor.catalog import load_catalog
         entries = {e["id"]: e for e in load_catalog()["entries"]}
-        for source in iso.SOURCES:
-            name = source.id.split("-")[0]
-            key = "debian-13" if name == "debian" else name + "-26.04"
-            self.assertIn(source.arch, entries[key]["architectures"])
+        self.assertEqual(set(entries), {s.catalog_id for s in iso.ALL_SOURCES})
+        self.assertEqual(len({s.catalog_id for s in iso.SOURCES}), 13)
+        for source in iso.ALL_SOURCES:
+            self.assertIn(source.arch, entries[source.catalog_id]["architectures"])
             self.assertTrue(source.directory.startswith("https://"))
+        self.assertEqual({s.catalog_id for s in iso.MANUAL_SOURCES}, {"bazzite"})
+
+    def test_new_source_manifests_and_downloads(self):
+        cases = {
+            "mint-cinnamon": "linuxmint-27-cinnamon-64bit.iso",
+            "mint-mate": "linuxmint-27-mate-64bit.iso",
+            "mint-xfce": "linuxmint-27-xfce-64bit.iso",
+            "fedora-workstation-x86_64": "Fedora-Workstation-Live-45-1.4.x86_64.iso",
+            "fedora-workstation-aarch64": "Fedora-Workstation-Live-45-1.4.aarch64.iso",
+            "fedora-kde-x86_64": "Fedora-KDE-Live-45-1.4.x86_64.iso",
+            "fedora-kde-aarch64": "Fedora-KDE-Live-45-1.4.aarch64.iso",
+            "antix-x64": "antiX-26.1_x64-full.iso",
+            "antix-386": "antiX-26.1_386-full.iso",
+            "opensuse-x86_64": "openSUSE-Tumbleweed-DVD-x86_64-Snapshot20270101-Media.iso",
+            "opensuse-i586": "openSUSE-Tumbleweed-LegacyX86-DVD-i586-Snapshot20270101-Media.iso",
+            "opensuse-aarch64": "openSUSE-Tumbleweed-DVD-aarch64-Snapshot20270101-Media.iso",
+            "arch-x86_64": "archlinux-2027.01.01-x86_64.iso",
+            **{f"debian-{a}": f"debian-13.2.0-{a}-netinst.iso" for a in ("armhf","riscv64","ppc64el","s390x")},
+        }
+        for sid, name in cases.items():
+            source = iso.BY_ID[sid]
+            with self.subTest(source=sid), tempfile.TemporaryDirectory() as tmp:
+                def opener(s, filename):
+                    if filename == source.manifest_name:
+                        line = (f"SHA256 ({name}) = {DIGEST}" if sid.startswith("fedora") else f"{DIGEST} *{name}")
+                        return Response(line.encode())
+                    self.assertEqual(filename, name)
+                    return Response(PAYLOAD, len(PAYLOAD))
+                iso.ensure_url(source, source.directory+source.manifest_name, source.manifest_name)
+                iso.ensure_url(source, source.directory+name, name)
+                with self.assertRaisesRegex(iso.ISOError, "unsafe_url"):
+                    iso.ensure_url(source, "https://evil.example/"+name, name)
+                self.assertFalse(source.matches("../"+name))
+                result = iso.download(source, tmp, opener=opener)
+                self.assertEqual(result.path.name, name)
+                self.assertEqual(iso.verify(source, result.path, opener=opener).sha256, DIGEST)
+
+    def test_manual_digest_comparison(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"manual.iso"
+            path.write_bytes(PAYLOAD)
+            self.assertEqual(iso.verify_digest(path, DIGEST.upper()).sha256, DIGEST)
+            for value, code in (("bad", "invalid_digest"), ("0"*64, "checksum")):
+                with self.assertRaisesRegex(iso.ISOError, code):
+                    iso.verify_digest(path, value)
+            self.assertEqual(path.read_bytes(), PAYLOAD)
+
 
     def test_manifest_strict_names_and_numeric_version(self):
         rows = [f"{DIGEST} *ubuntu-26.04.{n}-desktop-amd64.iso" for n in (1, 2, 10)]

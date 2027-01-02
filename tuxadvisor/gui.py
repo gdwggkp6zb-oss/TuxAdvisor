@@ -73,11 +73,11 @@ class InventoryWindow:
         self.notebook = ttk.Notebook(outer)
         self.notebook.pack(fill="both",expand=True)
         hardware = ttk.Frame(self.notebook,padding=8)
-        self.catalog = CatalogPane(self.notebook,lang)
+        self.catalog = CatalogPane(self.notebook,lang,self.open_iso)
         self.notebook.add(hardware,text=COPY[lang]["hardware_tab"])
         self.notebook.add(self.catalog,text=COPY[lang]["catalog_tab"])
 
-        self.recommendations = RecommendPane(self.notebook, lang, lambda: self.snapshot[0] if self.snapshot else None)
+        self.recommendations = RecommendPane(self.notebook, lang, lambda: self.snapshot[0] if self.snapshot else None, self.open_iso)
         self.notebook.add(self.recommendations, text="Recommandations" if lang=="fr" else "Recommendations")
 
         self.upgrades = UpgradePane(self.notebook, lang, lambda: self.snapshot[0] if self.snapshot else None)
@@ -131,6 +131,11 @@ class InventoryWindow:
         self.about.pack(anchor="w", fill="x", pady=(4, 0))
         hardware.bind("<Configure>", self.resize_notes)
         self.render()
+
+    def open_iso(self, entry, architecture=None):
+        native = self.snapshot[0].get("native") if self.snapshot else None
+        self.iso.select_entry(entry, architecture or native)
+        self.notebook.select(self.iso)
 
     def update_tree_style(self):
         # Both regular values and bold category labels must fit, including

@@ -12,6 +12,7 @@ Objectif : aider à choisir, vérifier et préparer une installation Linux sur u
 | 0.5 | Catalogue versionné des distributions (sources officielles, architecture, support) |
 | 0.6 | Recommandations explicables selon le matériel et les usages |
 | 0.7 | Pistes d’améliorations matérielles hors ligne et validation |
+| 0.8.1 | Couverture ISO du catalogue, accès direct depuis les recommandations, repli officiel |
 | 0.8 | Téléchargement HTTPS et vérification SHA-256 des images ISO |
 | 0.9 | Préparation de clés USB avec confirmation explicite du support, aucun effacement implicite |
 | 1.0 | Première version stable après validation et packaging par plateforme |

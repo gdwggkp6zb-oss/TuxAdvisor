@@ -1,6 +1,14 @@
-# TuxAdvisor Community 0.8.0
+# TuxAdvisor Community 0.8.1
 
 Prototype d'inventaire matériel en vue d'une migration Linux. Windows et Linux, Python 3.10+. **Aucune modification de partition, du firmware ou des paramètres système.** Le catalogue des distributions est disponible hors ligne. Le moteur de recommandation et les pistes d’amélioration fonctionnent hors ligne, sans certifier la compatibilité.
+
+## Nouveautés 0.8.1
+
+- Accès ISO depuis les 14 fiches du catalogue et les recommandations non écartées, avec architecture détectée ou filtre choisi.
+- Téléchargement et vérification intégrés pour 13 éditions : ajout de Linux Mint Cinnamon/MATE/Xfce, Fedora Workstation/KDE, antiX Full, openSUSE Tumbleweed et Arch Linux. Debian netinst couvre aussi ARM32, RISC-V 64, PowerPC64 LE et s390x.
+- Bazzite : sélecteur officiel dans le navigateur, car l'image dépend du matériel. Pour toutes les éditions, bouton source officielle et comparaison locale d'une somme SHA-256 saisie, sans prétendre authentifier sa provenance.
+- Les manifests GNU et BSD sont pris en charge ; les redirections hors liste restent bloquées. Aucun changement de licence MIT ni de feuille de route.
+- Les nouveaux chemins sont testés avec des fichiers synthétiques ; la disponibilité réelle des serveurs et les transferts complets restent à confirmer.
 
 ## Nouveautés 0.8.0
 

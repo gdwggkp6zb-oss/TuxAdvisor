@@ -35,6 +35,9 @@ class Source:
     arch: str
     directory: str
     pattern: str
+    catalog_id: str
+    manifest_name: str = "SHA256SUMS"
+    manual: bool = False
 
     def matches(self, filename):
         return re.fullmatch(self.pattern, filename, re.ASCII) is not None
@@ -43,7 +46,7 @@ class Source:
 def ubuntu(flavour, arch, directory):
     suffix = "amd64" if arch == "x86-64" else "arm64"
     return Source(f"{flavour}-{suffix}", f"{flavour.capitalize()} 26.04 LTS", arch,
-                  directory, rf"{flavour}-26\.04(?:\.\d+)?-desktop-{suffix}\.iso")
+                  directory, rf"{flavour}-26\.04(?:\.\d+)?-desktop-{suffix}\.iso", f"{flavour}-26.04")
 
 
 SOURCES = (
@@ -53,10 +56,38 @@ SOURCES = (
       for f in ("kubuntu", "xubuntu", "lubuntu")),
     *(Source(f"debian-{a}", "Debian 13 netinst", arch,
               f"https://cdimage.debian.org/debian-cd/current/{a}/iso-cd/",
-              rf"debian-13\.\d+\.\d+-{a}-netinst\.iso")
-      for a, arch in (("amd64", "x86-64"), ("arm64", "ARM64"))),
+              rf"debian-13\.\d+\.\d+-{a}-netinst\.iso", "debian-13")
+      for a, arch in (("amd64", "x86-64"), ("arm64", "ARM64"), ("armhf", "ARM32"),
+                      ("riscv64", "RISC-V 64"), ("ppc64el", "PowerPC64 LE"), ("s390x", "s390x"))),
+    *(Source(f"mint-{edition}", f"Linux Mint 27 {edition.upper() if edition == 'mate' else edition.capitalize()}",
+              "x86-64", "https://mirrors.edge.kernel.org/linuxmint/stable/27/",
+              rf"linuxmint-27-{edition}-64bit\.iso", f"mint-27-{edition}", "sha256sum.txt")
+      for edition in ("cinnamon", "mate", "xfce")),
+    *(Source(f"fedora-{edition.lower()}-{a}", f"Fedora 45 {edition}", arch,
+              f"https://dl.fedoraproject.org/pub/fedora/linux/releases/45/{edition}/{a}/iso/",
+              rf"Fedora-{edition}-(?:Desktop-)?Live-45-1\.4\.{a}\.iso",
+              f"fedora-45-{edition.lower()}", f"Fedora-{edition}-45-1.4-{a}-CHECKSUM")
+      for edition in ("Workstation", "KDE") for a, arch in (("x86_64", "x86-64"), ("aarch64", "ARM64"))),
+    *(Source(f"antix-{a}", "antiX 26.1 Full", arch,
+              "https://mirror.it.ubc.ca/mxlinux-iso/ANTIX/Final/antiX-26.1/",
+              rf"antiX-26\.1_{a}-full\.iso", "antix-26.1", f"antiX-26.1_{a}-full.iso.sha256")
+      for a, arch in (("x64", "x86-64"), ("386", "x86"))),
+    *(Source(f"opensuse-{a}", "openSUSE Tumbleweed DVD", arch,
+              f"https://download.opensuse.org/{port}tumbleweed/iso/",
+              rf"openSUSE-Tumbleweed-{variant}DVD-{a}-(?:Current|Snapshot\d{{8}}-Media)\.iso",
+              "opensuse-tumbleweed", f"openSUSE-Tumbleweed-{variant}DVD-{a}-Current.iso.sha256")
+      for a, arch, port, variant in (("x86_64", "x86-64", "", ""),
+                                     ("i586", "x86", "ports/i586/", "LegacyX86-"),
+                                     ("aarch64", "ARM64", "ports/aarch64/", ""))),
+    Source("arch-x86_64", "Arch Linux", "x86-64", "https://geo.mirror.pkgbuild.com/iso/latest/",
+           r"archlinux-\d{4}\.\d{2}\.\d{2}-x86_64\.iso", "arch", "sha256sums.txt"),
+)
+MANUAL_SOURCES = (
+    Source("bazzite-official", "Bazzite", "x86-64", "https://bazzite.gg/",
+           r"(?!)", "bazzite", "", True),
 )
 BY_ID = {s.id: s for s in SOURCES}
+ALL_SOURCES = SOURCES + MANUAL_SOURCES
 
 
 def ensure_url(source, url, filename):
@@ -84,8 +115,14 @@ def ensure_url(source, url, filename):
     elif base.hostname == "cdimage.debian.org":
         path = re.escape(base.path).replace("current", r"(?:current|13\.\d+\.\d+)")
         ok = host == base.hostname and re.fullmatch(path + re.escape(filename), target.path)
+    elif base.hostname == "geo.mirror.pkgbuild.com":
+        ok = host == base.hostname and (target.path == base.path + filename or
+              re.fullmatch(r"/iso/\d{4}\.\d{2}\.\d{2}/" + re.escape(filename), target.path))
+    elif base.hostname == "download.opensuse.org":
+        ok = ((host == base.hostname and target.path == base.path + filename) or
+              (host == "ftp.gwdg.de" and target.path == "/pub/opensuse" + base.path + filename))
     else:
-        ok = False
+        ok = host == base.hostname and target.path == base.path + filename
     if not ok:
         raise ISOError("unsafe_url")
 
@@ -100,12 +137,12 @@ class SafeRedirect(HTTPRedirectHandler):
 
 
 def open_official(source, filename):
-    if filename != "SHA256SUMS" and not source.matches(filename):
+    if source.manual or (filename != source.manifest_name and not source.matches(filename)):
         raise ISOError("invalid_name")
     url = source.directory + filename
     ensure_url(source, url, filename)
     opener = build_opener(SafeRedirect(source, filename))
-    response = opener.open(Request(url, headers={"User-Agent": "TuxAdvisor/0.8",
+    response = opener.open(Request(url, headers={"User-Agent": "TuxAdvisor/0.8.1",
                                                   "Accept-Encoding": "identity"}), timeout=TIMEOUT)
     try:
         ensure_url(source, response.geturl(), filename)
@@ -128,9 +165,14 @@ def parse_manifest(source, raw):
     for line in lines:
         # GNU sha256sum format: hex, separator, mode marker, filename.
         match = re.fullmatch(r"([0-9a-fA-F]{64}) [ *](.+)", line)
-        if not match:
-            continue
-        digest, filename = match.groups()
+        if match:
+            digest, filename = match.groups()
+        else:
+            # Fedora's clearsigned CHECKSUM uses BSD-style SHA256 lines.
+            match = re.fullmatch(r"SHA256 \((.+)\) = ([0-9a-fA-F]{64})", line)
+            if not match:
+                continue
+            filename, digest = match.groups()
         if filename.startswith("./"):
             filename = filename[2:]
         if not source.matches(filename):
@@ -145,7 +187,8 @@ def parse_manifest(source, raw):
 
 
 def version_key(filename):
-    return tuple(int(part) for part in re.search(r"\d+(?:\.\d+)+", filename).group().split("."))
+    match = re.search(r"Snapshot(\d{8})", filename) or re.search(r"\d+(?:\.\d+)*", filename)
+    return tuple(int(part) for part in match.group(1 if match.lastindex else 0).split(".")) if match else (0,)
 
 
 def check_cancel(cancel):
@@ -155,7 +198,7 @@ def check_cancel(cancel):
 
 def manifest(source, cancel=None, opener=open_official):
     check_cancel(cancel)
-    with opener(source, "SHA256SUMS") as response:
+    with opener(source, source.manifest_name) as response:
         raw = bytearray()
         while True:
             check_cancel(cancel)
@@ -285,5 +328,19 @@ def verify(source, path, cancel=None, progress=lambda _: None, opener=open_offic
         actual, size = stream_hash(reader, total=os.fstat(reader.fileno()).st_size,
                                    cancel=cancel, progress=progress)
     if not hmac.compare_digest(actual, entries[path.name]):
+        raise ISOError("checksum")
+    return Result(path, actual, size)
+
+def verify_digest(path, expected, cancel=None, progress=lambda _: None):
+    """Compare local bytes with a user-supplied digest; no network or authenticity claim."""
+    if not re.fullmatch(r"[0-9a-fA-F]{64}", expected):
+        raise ISOError("invalid_digest")
+    path = Path(path)
+    if path.suffix.lower() != ".iso" or not path.is_file():
+        raise ISOError("invalid_name")
+    with path.open("rb") as reader:
+        actual, size = stream_hash(reader, total=os.fstat(reader.fileno()).st_size,
+                                   cancel=cancel, progress=progress)
+    if not hmac.compare_digest(actual, expected.lower()):
         raise ISOError("checksum")
     return Result(path, actual, size)

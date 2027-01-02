@@ -1,8 +1,8 @@
-# ISO — TuxAdvisor Community 0.8
+# ISO — TuxAdvisor Community 0.8.1
 
 ## Usage
 
-Dans l'onglet ISO, sélectionner l'architecture **de la machine cible**, puis l'image. Le scan local
+Depuis Distributions Linux ou Recommandations, sélectionner une fiche puis « Télécharger ISO… » ; le filtre reprend l’architecture sélectionnée ou détectée. « Toutes les distributions » réinitialise ce filtre. Dans l’onglet ISO, sélectionner l'architecture **de la machine cible**, puis l'image. Le scan local
 est facultatif ; l'architecture détectée est un indicateur, pas une garantie de compatibilité.
 Le filtre inclut les architectures sans source intégrée : dans ce cas, consulter le catalogue
 existant et les sites officiels. Choisir un dossier ordinaire et confirmer le transfert.
@@ -20,7 +20,26 @@ Le bouton Vérifier une ISO permet également de vérifier un fichier déjà té
 | Kubuntu 26.04 LTS | x86-64 | https://cdimage.ubuntu.com/kubuntu/releases/26.04/release/ |
 | Xubuntu 26.04 LTS | x86-64 | https://cdimage.ubuntu.com/xubuntu/releases/26.04/release/ |
 | Lubuntu 26.04 LTS | x86-64 | https://cdimage.ubuntu.com/lubuntu/releases/26.04/release/ |
-| Debian 13 netinst | x86-64 / ARM64 | https://cdimage.debian.org/debian-cd/current/ |
+| Debian 13 netinst | x86-64 / ARM64 / ARM32 / RISC-V 64 / PowerPC64 LE / s390x | https://cdimage.debian.org/debian-cd/current/ |
+| Linux Mint 27 Cinnamon, MATE, Xfce | x86-64 | https://mirrors.edge.kernel.org/linuxmint/stable/27/ |
+| Fedora 45 Workstation, KDE | x86-64 / ARM64 | https://dl.fedoraproject.org/pub/fedora/linux/releases/45/ (build 1.4) |
+| antiX 26.1 Full | x86-64 / x86 | https://mirror.it.ubc.ca/mxlinux-iso/ANTIX/Final/antiX-26.1/ |
+| openSUSE Tumbleweed DVD | x86-64 / x86 / ARM64 | https://download.opensuse.org/ |
+| Arch Linux | x86-64 | https://geo.mirror.pkgbuild.com/iso/latest/ |
+| Bazzite | x86-64 | https://bazzite.gg/ — sélection web uniquement |
+
+Les 14 éditions sont accessibles. Les 13 éditions intégrées ont 24 sources architecture/édition.
+Bazzite nécessite un choix d’image en fonction du GPU, du type d’appareil et du bureau ; ouvrir
+son sélecteur officiel plutôt que supposer une image générique. Le bouton « Source officielle »
+est également disponible pour les autres éditions, y compris si aucune image ne correspond au
+filtre. Si un serveur redirige vers un miroir non autorisé, utiliser ce bouton.
+« Comparer SHA-256… » fonctionne hors ligne avec une somme obtenue indépendamment auprès de
+l’éditeur : le verdict ne garantit pas la provenance de cette somme.
+
+Références complémentaires : [Mint](https://linuxmint.com/download.php),
+[Fedora](https://fedoraproject.org/workstation/download/),
+[antiX](https://antixlinux.com/download/), [openSUSE](https://get.opensuse.org/tumbleweed/),
+[Arch](https://archlinux.org/download/), [Bazzite](https://bazzite.gg/).
 
 Références : [Ubuntu : authentification des images](https://ubuntu.com/tutorials/how-to-verify-ubuntu),
 [Debian : netinst](https://www.debian.org/distrib/netinst),
@@ -37,7 +56,7 @@ Les logiciels non intégrés ne sont pas téléchargés automatiquement.
 - Pas de réseau au démarrage ni pendant l'inventaire. Aucun envoi de rapport matériel.
 - TLS avec validation standard des certificats ; liste de sources intégrée, aucun champ URL libre.
   Redirections contrôlées vers les hôtes et chemins explicitement admis.
-- SHA256SUMS lu à la demande (taille bornée) ; seuls les noms ISO attendus par distribution,
+- Manifeste GNU ou BSD lu à la demande (taille bornée) ; seuls les noms ISO attendus par distribution,
   version et architecture sont acceptés. Les empreintes contradictoires sont rejetées.
 - Transfert par blocs, limite de 20 GiB, espace disponible vérifié ; écriture temporaire
   dans le dossier choisi, comparaison SHA-256 puis relecture de l'image sur disque.
@@ -65,7 +84,7 @@ Le nom ci-dessus est un exemple : adapter à l'image actuelle. Sur Windows utili
 Ctrl+C annule le téléchargement et nettoie la partie temporaire dans les conditions normales.
 Le mode CLI retourne zéro seulement lorsque la vérification réussit (ou pour la liste hors ligne).
 
-## Qualification 0.8
+## Qualification 0.8.1
 
 Automatique : `python3 -m unittest discover -s tests -v`. CI Windows, Ubuntu,
 et graphique Xvfb. Les essais utilisent des données fictives sans connexion externe.

@@ -122,15 +122,37 @@ class GuiSmokeTest(unittest.TestCase):
         pane = win.iso
         win.notebook.select(pane)
         self.assertIn("x86-64", pane.native.cget("text"))
-        pane.arch.current(3)  # x86 has no integrated ISO
+        pane.arch.current(3)  # legacy x86
         pane.filter()
-        self.assertEqual(str(pane.download_button.cget("state")), "disabled")
+        self.assertEqual({s.catalog_id for s in pane.options}, {"antix-26.1","opensuse-tumbleweed"})
+        self.assertEqual(str(pane.download_button.cget("state")), "normal")
         pane.arch.current(2)  # ARM64
         pane.filter()
         self.assertEqual({source.arch for source in pane.options}, {"ARM64"})
         pane.arch.current(1)  # x86-64
         pane.filter()
-        self.assertEqual(len(pane.options), 5)
+        self.assertEqual(len({s.catalog_id for s in pane.options}), 14)
+        # Deep links from catalogue and recommendations never start network work.
+        cat.tree.selection_set("bazzite")
+        cat.open_iso()
+        self.assertEqual(win.notebook.select(), str(pane))
+        self.assertEqual(pane.current.catalog_id, "bazzite")
+        self.assertEqual(str(pane.download_button.cget("state")), "disabled")
+        with patch("tuxadvisor.iso_gui.webbrowser.open", return_value=True) as browser:
+            pane.open_website()
+            browser.assert_called_once_with("https://bazzite.gg/")
+        pane.clear_entry()
+        win.recommendations.refresh()
+        chosen = next((i for i,r in enumerate(win.recommendations.results) if r["score"] is not None))
+        win.recommendations.tree.selection_set(str(chosen))
+        win.recommendations.show_detail()
+        win.recommendations.open_iso()
+        self.assertEqual(pane.entry["id"], win.recommendations.results[chosen]["entry"]["id"])
+        self.assertEqual(pane.arch.current(), 1)
+        pane.clear_entry()
+        pane.arch.current(1)
+        pane.filter()
+        self.assertEqual(pane.current.catalog_id, "ubuntu-26.04")
         def wait_iso():
             deadline = time.monotonic() + 5
             while pane.busy and time.monotonic() < deadline:
