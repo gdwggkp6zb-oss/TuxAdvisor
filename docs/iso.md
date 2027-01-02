@@ -70,7 +70,7 @@ Les logiciels non intégrés ne sont pas téléchargés automatiquement.
   OpenPGP ni la confiance dans la clé de l'éditeur. Pour une authentification indépendante,
   suivre les instructions officielles ci-dessus. La v0.8 ne prétend pas effectuer ce contrôle.
 - Aucune ISO n'est exécutée, montée ou écrite sur une clé USB. Cette dernière fonction est prévue
-  pour la v0.9 avec sélection et confirmation explicites du périphérique.
+  pour la v0.9.1 avec sélection et confirmation explicites du périphérique.
 
 ## CLI (sans Tk)
 

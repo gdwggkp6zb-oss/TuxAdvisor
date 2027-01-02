@@ -2,6 +2,7 @@
 import platform
 import re
 import subprocess
+from .portable import system_env
 
 
 def arch(value):
@@ -38,7 +39,7 @@ def clean(value):
 def command(*args):
     try:
         return subprocess.check_output(args, timeout=4, stderr=subprocess.DEVNULL,
-                                       text=True, errors='replace').strip()
+                                       text=True, errors='replace', env=system_env()).strip()
     except (OSError, subprocess.SubprocessError):
         return ''
 

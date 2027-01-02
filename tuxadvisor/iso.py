@@ -142,7 +142,7 @@ def open_official(source, filename):
     url = source.directory + filename
     ensure_url(source, url, filename)
     opener = build_opener(SafeRedirect(source, filename))
-    response = opener.open(Request(url, headers={"User-Agent": "TuxAdvisor/0.8.1",
+    response = opener.open(Request(url, headers={"User-Agent": "TuxAdvisor/0.9.0",
                                                   "Accept-Encoding": "identity"}), timeout=TIMEOUT)
     try:
         ensure_url(source, response.geturl(), filename)

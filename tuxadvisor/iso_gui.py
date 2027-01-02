@@ -3,6 +3,7 @@ from pathlib import Path
 from queue import Empty, Queue
 import threading
 import webbrowser
+from .portable import open_browser, initial_directory
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 
@@ -169,7 +170,7 @@ class ISOPane(ttk.Frame):
         if self.busy or not entry:
             return
         try:
-            if not webbrowser.open(entry["official_url"]):
+            if not open_browser(entry["official_url"], fallback=webbrowser.open):
                 raise OSError("Browser unavailable")
         except (OSError, webbrowser.Error):
             messagebox.showerror("TuxAdvisor", WORDS[self.lang]["open_error"], parent=self)
@@ -216,7 +217,7 @@ class ISOPane(ttk.Frame):
             return
         w = WORDS[self.lang]
         if operation == "manual":
-            target = filedialog.askopenfilename(parent=self, filetypes=[("ISO", "*.iso")])
+            target = filedialog.askopenfilename(parent=self, filetypes=[("ISO", "*.iso")], **initial_directory("ISO"))
             if not target:
                 return
             digest = simpledialog.askstring("SHA-256", w["digest"], parent=self)
@@ -224,11 +225,11 @@ class ISOPane(ttk.Frame):
                 self.start(operation, (Path(target), digest.strip()))
             return
         if operation == "download":
-            target = filedialog.askdirectory(parent=self, title=w["target"], mustexist=True)
+            target = filedialog.askdirectory(parent=self, title=w["target"], mustexist=True, **initial_directory("ISO"))
             if not target or not messagebox.askyesno("TuxAdvisor", w["confirm"] + "\n" + self.current.directory, parent=self):
                 return
         else:
-            target = filedialog.askopenfilename(parent=self, filetypes=[("ISO", "*.iso")])
+            target = filedialog.askopenfilename(parent=self, filetypes=[("ISO", "*.iso")], **initial_directory("ISO"))
             if not target:
                 return
         self.start(operation, Path(target))

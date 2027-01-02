@@ -14,7 +14,9 @@ Objectif : aider à choisir, vérifier et préparer une installation Linux sur u
 | 0.7 | Pistes d’améliorations matérielles hors ligne et validation |
 | 0.8.1 | Couverture ISO du catalogue, accès direct depuis les recommandations, repli officiel |
 | 0.8 | Téléchargement HTTPS et vérification SHA-256 des images ISO |
-| 0.9 | Préparation de clés USB avec confirmation explicite du support, aucun effacement implicite |
+| 0.9.0 | Portable Windows x64, Linux x64, Linux x86 expérimental, emballage du runtime, essais sur clé USB |
+| 0.9.1 | Préparation de clés USB avec confirmation explicite du support, protection de la clé contenant TuxAdvisor, aucun effacement implicite |
+| 0.9.2 | Corrections issues des tests multi-machines |
 | 1.0 | Première version stable après validation et packaging par plateforme |
 
 Les versions 0.x restent des prototypes. Documenter les sources, les limitations et les écarts de mesure. Ne pas demander de numéro de série, nom de compte ni adresse réseau. Ne modifier ni les disques ni le firmware lors de la collecte. Préserver les données de l'utilisateur et distinguer l'édition Community publique de futurs composants Pro privés.
@@ -31,3 +33,5 @@ Validation 0.7 : voir [fiche de tests](validation-v07.md).
 
 Validation 0.7 : GNOME et KDE Plasma confirmés par le porteur du projet ; Windows et Xvfb automatisés réussis.
 Validation 0.8 : voir [ISO](iso.md).
+
+Validation 0.8.1 rapportée : KDE, téléchargement ISO réel, Bazzite (redirection officielle), inventaire et recommandations réussis. GNOME et optimisations sur plusieurs machines restent à approfondir.

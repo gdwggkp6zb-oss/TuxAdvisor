@@ -1,6 +1,13 @@
-# TuxAdvisor Community 0.8.1
+# TuxAdvisor Community 0.9.0
 
 Prototype d'inventaire matériel en vue d'une migration Linux. Windows et Linux, Python 3.10+. **Aucune modification de partition, du firmware ou des paramètres système.** Le catalogue des distributions est disponible hors ligne. Le moteur de recommandation et les pistes d’amélioration fonctionnent hors ligne, sans certifier la compatibilité.
+
+## Nouveautés 0.9.0 — Portable
+
+- Archive USB autonome commune : Windows x64 et Linux x64, Linux x86 (32 bits) si la compilation expérimentale réussit ; Python et Tcl/Tk inclus ; ouvrir le lanceur du système sans installer Python.
+- Les rapports et les ISO sont proposés dans des dossiers de la clé ; l'utilisateur choisit toujours le fichier ou le dossier à enregistrer.
+- Les binaires sont construits nativement par GitHub Actions et testés. Voir [mode d'emploi portable, limites et licences](docs/portable.md).
+- Priorité donnée aux essais multi-machines. La création de clés bootables est reportée à 0.9.1, avec protections explicites. Aucune écriture brute de disque.
 
 ## Nouveautés 0.8.1
 
@@ -44,10 +51,10 @@ Le catalogue ne détermine pas automatiquement la compatibilité avec ton PC. Il
 
 ## Démarrer l'interface graphique
 
-Cloner le dépôt GitHub ou décompresser l'archive source dans un dossier neuf. Pour récupérer la branche de test 0.8 :
+Cloner le dépôt GitHub ou décompresser l'archive source dans un dossier neuf. Pour récupérer la branche de test 0.9 :
 
 ```sh
-git clone --branch dev/0.8 https://github.com/gdwggkp6zb-oss/TuxAdvisor.git
+git clone --branch dev/0.9 https://github.com/gdwggkp6zb-oss/TuxAdvisor.git
 cd TuxAdvisor
 ```
 
