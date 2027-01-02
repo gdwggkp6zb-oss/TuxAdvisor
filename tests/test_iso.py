@@ -89,7 +89,7 @@ class ISOTests(unittest.TestCase):
             result = iso.download(SOURCE, tmp, opener=fake_opener(), progress=events.append)
             self.assertEqual(result.path.read_bytes(), PAYLOAD)
             self.assertEqual(result.sha256, DIGEST)
-            self.assertEqual(list(Path(tmp).iterdir()), [result.path])
+            self.assertEqual([p.resolve() for p in Path(tmp).iterdir()], [result.path.resolve()])
             self.assertIn("verify", [x.phase for x in events])
             self.assertEqual(iso.verify(SOURCE, result.path, opener=fake_opener()).sha256, DIGEST)
 
