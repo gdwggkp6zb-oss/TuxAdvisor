@@ -1,0 +1,544 @@
+{
+  "schema": 1,
+  "catalog_version": "2026.12.26",
+  "checked_on": "2026-12-26",
+  "entries": [
+    {
+      "id": "ubuntu-26.04",
+      "name": "Ubuntu Desktop",
+      "family": "Ubuntu",
+      "version": "26.04 LTS",
+      "channel": "lts",
+      "desktops": [
+        "GNOME"
+      ],
+      "architectures": [
+        "x86-64",
+        "ARM64",
+        "RISC-V 64"
+      ],
+      "architecture_scope": "desktop",
+      "official_url": "https://releases.ubuntu.com/26.04/",
+      "sources": [
+        "https://releases.ubuntu.com/26.04/",
+        "https://documentation.ubuntu.com/release-notes/26.04/",
+        "https://cdimage.ubuntu.com/ubuntu/releases/26.04/release/"
+      ],
+      "description": {
+        "fr": "Distribution généraliste avec le bureau GNOME.",
+        "en": "General-purpose distribution with GNOME."
+      },
+      "notes": {
+        "fr": "Images ARM64 et RISC-V séparées ; RISC-V exige notamment RVA23. Vérifier le modèle et les pilotes. La configuration indiquée vise une utilisation confortable.",
+        "en": "Separate ARM64 and RISC-V images; RISC-V requires RVA23 among other things. Check the exact device and drivers. Requirements target comfortable use."
+      },
+      "support": {
+        "standard_end": "2031-04",
+        "lts_end": null
+      },
+      "requirements": [
+        {
+          "metric": "ram",
+          "value": 6,
+          "unit": "GB",
+          "level": "comfortable",
+          "source": "https://documentation.ubuntu.com/release-notes/26.04/"
+        },
+        {
+          "metric": "free_storage",
+          "value": 25,
+          "unit": "GB",
+          "level": "comfortable",
+          "source": "https://documentation.ubuntu.com/release-notes/26.04/"
+        },
+        {
+          "metric": "cpu_cores",
+          "value": 2,
+          "unit": "cores",
+          "level": "comfortable",
+          "source": "https://documentation.ubuntu.com/release-notes/26.04/"
+        },
+        {
+          "metric": "cpu_clock",
+          "value": 2,
+          "unit": "GHz",
+          "level": "comfortable",
+          "source": "https://documentation.ubuntu.com/release-notes/26.04/"
+        }
+      ]
+    },
+    {
+      "id": "kubuntu-26.04",
+      "name": "Kubuntu",
+      "family": "Ubuntu",
+      "version": "26.04 LTS",
+      "channel": "lts",
+      "desktops": [
+        "KDE Plasma"
+      ],
+      "architectures": [
+        "x86-64"
+      ],
+      "architecture_scope": "desktop",
+      "official_url": "https://kubuntu.org/download/",
+      "sources": [
+        "https://kubuntu.org/download/",
+        "https://cdimage.ubuntu.com/kubuntu/releases/26.04/release/"
+      ],
+      "description": {
+        "fr": "Variante Ubuntu équipée de KDE Plasma.",
+        "en": "Ubuntu flavour with KDE Plasma."
+      },
+      "notes": {
+        "fr": "La durée du support de la variante diffère de celle d'Ubuntu Desktop.",
+        "en": "The flavour's support period differs from Ubuntu Desktop."
+      },
+      "support": {
+        "standard_end": "2029-04",
+        "lts_end": null
+      },
+      "requirements": []
+    },
+    {
+      "id": "xubuntu-26.04",
+      "name": "Xubuntu",
+      "family": "Ubuntu",
+      "version": "26.04 LTS",
+      "channel": "lts",
+      "desktops": [
+        "Xfce"
+      ],
+      "architectures": [
+        "x86-64"
+      ],
+      "architecture_scope": "desktop",
+      "official_url": "https://xubuntu.org/release/26.04/",
+      "sources": [
+        "https://xubuntu.org/release/26.04/",
+        "https://xubuntu.org/news/xubuntu-26-04-released/"
+      ],
+      "description": {
+        "fr": "Variante Ubuntu avec Xfce, proposée aussi en édition minimale.",
+        "en": "Ubuntu flavour with Xfce, also offered in a minimal edition."
+      },
+      "notes": {
+        "fr": "L'image RISC-V expérimentale n'est pas retenue comme architecture standard.",
+        "en": "The experimental RISC-V image is not listed as a standard architecture."
+      },
+      "support": {
+        "standard_end": "2029-04-26",
+        "lts_end": null
+      },
+      "requirements": []
+    },
+    {
+      "id": "lubuntu-26.04",
+      "name": "Lubuntu",
+      "family": "Ubuntu",
+      "version": "26.04 LTS",
+      "channel": "lts",
+      "desktops": [
+        "LXQt"
+      ],
+      "architectures": [
+        "x86-64"
+      ],
+      "architecture_scope": "desktop",
+      "official_url": "https://lubuntu.me/downloads/",
+      "sources": [
+        "https://lubuntu.me/downloads/",
+        "https://lubuntu.me/lubuntu-26-04-lts-released/"
+      ],
+      "description": {
+        "fr": "Variante Ubuntu utilisant LXQt, un bureau conçu pour rester léger.",
+        "en": "Ubuntu flavour using LXQt, a lightweight desktop environment."
+      },
+      "notes": {
+        "fr": "Pas d'image PC 32 bits retenue pour cette version.",
+        "en": "No 32-bit PC image is listed for this release."
+      },
+      "support": {
+        "standard_end": "2029-04",
+        "lts_end": null
+      },
+      "requirements": []
+    },
+    {
+      "id": "mint-27-cinnamon",
+      "name": "Linux Mint Cinnamon",
+      "family": "Ubuntu",
+      "version": "27",
+      "channel": "lts",
+      "desktops": [
+        "Cinnamon"
+      ],
+      "architectures": [
+        "x86-64"
+      ],
+      "architecture_scope": "desktop",
+      "official_url": "https://linuxmint.com/edition.php?id=329",
+      "sources": [
+        "https://linuxmint.com/edition.php?id=329",
+        "https://linuxmint.com/download_all.php"
+      ],
+      "description": {
+        "fr": "Édition Linux Mint avec Cinnamon.",
+        "en": "Linux Mint edition with Cinnamon."
+      },
+      "notes": {
+        "fr": "La version 27 est basée sur Ubuntu Resolute ; la compatibilité des périphériques reste à vérifier.",
+        "en": "Version 27 is based on Ubuntu Resolute; check peripheral compatibility."
+      },
+      "support": {
+        "standard_end": "2031-04",
+        "lts_end": null
+      },
+      "requirements": []
+    },
+    {
+      "id": "mint-27-mate",
+      "name": "Linux Mint MATE",
+      "family": "Ubuntu",
+      "version": "27",
+      "channel": "lts",
+      "desktops": [
+        "MATE"
+      ],
+      "architectures": [
+        "x86-64"
+      ],
+      "architecture_scope": "desktop",
+      "official_url": "https://linuxmint.com/edition.php?id=331",
+      "sources": [
+        "https://linuxmint.com/edition.php?id=331",
+        "https://linuxmint.com/download_all.php"
+      ],
+      "description": {
+        "fr": "Édition Linux Mint avec MATE.",
+        "en": "Linux Mint edition with MATE."
+      },
+      "notes": {
+        "fr": "La version 27 est basée sur Ubuntu Resolute ; la compatibilité des périphériques reste à vérifier.",
+        "en": "Version 27 is based on Ubuntu Resolute; check peripheral compatibility."
+      },
+      "support": {
+        "standard_end": "2031-04",
+        "lts_end": null
+      },
+      "requirements": []
+    },
+    {
+      "id": "mint-27-xfce",
+      "name": "Linux Mint Xfce",
+      "family": "Ubuntu",
+      "version": "27",
+      "channel": "lts",
+      "desktops": [
+        "Xfce"
+      ],
+      "architectures": [
+        "x86-64"
+      ],
+      "architecture_scope": "desktop",
+      "official_url": "https://linuxmint.com/edition.php?id=330",
+      "sources": [
+        "https://linuxmint.com/edition.php?id=330",
+        "https://linuxmint.com/download_all.php"
+      ],
+      "description": {
+        "fr": "Édition Linux Mint avec Xfce.",
+        "en": "Linux Mint edition with Xfce."
+      },
+      "notes": {
+        "fr": "La version 27 est basée sur Ubuntu Resolute ; la compatibilité des périphériques reste à vérifier.",
+        "en": "Version 27 is based on Ubuntu Resolute; check peripheral compatibility."
+      },
+      "support": {
+        "standard_end": "2031-04",
+        "lts_end": null
+      },
+      "requirements": []
+    },
+    {
+      "id": "debian-13",
+      "name": "Debian",
+      "family": "Debian",
+      "version": "13 (Trixie)",
+      "channel": "stable",
+      "desktops": [
+        "GNOME",
+        "KDE Plasma",
+        "Xfce",
+        "Cinnamon",
+        "MATE",
+        "LXDE",
+        "LXQt"
+      ],
+      "architectures": [
+        "x86-64",
+        "ARM64",
+        "ARM32",
+        "RISC-V 64",
+        "PowerPC64 LE",
+        "s390x"
+      ],
+      "architecture_scope": "installer",
+      "official_url": "https://www.debian.org/releases/trixie/",
+      "sources": [
+        "https://www.debian.org/releases/trixie/",
+        "https://wiki.debian.org/DesktopEnvironment",
+        "https://www.debian.org/News/2025/20250809"
+      ],
+      "description": {
+        "fr": "Distribution stable ; plusieurs bureaux peuvent être sélectionnés via l'installateur.",
+        "en": "Stable distribution with a choice of desktop environments through the installer."
+      },
+      "notes": {
+        "fr": "Architectures de l'installateur, pas une promesse de bureau disponible sur chacune. ARM32 correspond à armhf. i386 n'est plus une cible de nouvelle installation ; armel est réservé aux mises à niveau. Le support LTS réduit le périmètre des architectures.",
+        "en": "Installer architectures, not a promise of desktop support on all of them. ARM32 means armhf. i386 is no longer a new-install target; armel is upgrade-only. LTS covers fewer architectures."
+      },
+      "support": {
+        "standard_end": "2028-08-09",
+        "lts_end": "2030-06-30"
+      },
+      "requirements": []
+    },
+    {
+      "id": "fedora-45-workstation",
+      "name": "Fedora Workstation",
+      "family": "Fedora",
+      "version": "45",
+      "channel": "regular",
+      "desktops": [
+        "GNOME"
+      ],
+      "architectures": [
+        "x86-64",
+        "ARM64"
+      ],
+      "architecture_scope": "desktop",
+      "official_url": "https://fedoraproject.org/workstation/download/",
+      "sources": [
+        "https://fedoraproject.org/workstation/download/",
+        "https://fedoraproject.org/wiki/User:Jkurik/Fedora_Release_Life_Cycle"
+      ],
+      "description": {
+        "fr": "Édition Fedora avec GNOME et cycle de versions régulier.",
+        "en": "Fedora edition with GNOME and a regular release cycle."
+      },
+      "notes": {
+        "fr": "La maintenance suit le cycle Fedora ; vérifier la date de fin exacte et les modèles ARM pris en charge.",
+        "en": "Maintenance follows Fedora's release cycle; check the exact end date and supported ARM devices."
+      },
+      "support": {
+        "standard_end": null,
+        "lts_end": null
+      },
+      "requirements": []
+    },
+    {
+      "id": "fedora-45-kde",
+      "name": "Fedora KDE Plasma Desktop",
+      "family": "Fedora",
+      "version": "45",
+      "channel": "regular",
+      "desktops": [
+        "KDE Plasma"
+      ],
+      "architectures": [
+        "x86-64",
+        "ARM64"
+      ],
+      "architecture_scope": "desktop",
+      "official_url": "https://fedoraproject.org/kde/download/",
+      "sources": [
+        "https://fedoraproject.org/kde/download/",
+        "https://fedoraproject.org/wiki/User:Jkurik/Fedora_Release_Life_Cycle"
+      ],
+      "description": {
+        "fr": "Édition Fedora avec KDE Plasma.",
+        "en": "Fedora edition with KDE Plasma."
+      },
+      "notes": {
+        "fr": "La date de fin de maintenance et les modèles ARM compatibles doivent être vérifiés.",
+        "en": "Check the maintenance end date and ARM device support."
+      },
+      "support": {
+        "standard_end": null,
+        "lts_end": null
+      },
+      "requirements": []
+    },
+    {
+      "id": "antix-26.1",
+      "name": "antiX Full",
+      "family": "Debian",
+      "version": "26.1",
+      "channel": "stable",
+      "desktops": [
+        "IceWM",
+        "Fluxbox",
+        "JWM",
+        "herbstluftwm"
+      ],
+      "architectures": [
+        "x86",
+        "x86-64"
+      ],
+      "architecture_scope": "desktop",
+      "official_url": "https://antixlinux.com/download/",
+      "sources": [
+        "https://antixlinux.com/download/",
+        "https://antixlinux.com/about/"
+      ],
+      "description": {
+        "fr": "Distribution basée sur Debian pour machines anciennes et récentes, utilisant des gestionnaires de fenêtres légers.",
+        "en": "Debian-based system using lightweight window managers for old and newer PCs."
+      },
+      "notes": {
+        "fr": "Le 32 bits existe, mais certains logiciels modernes ne sont plus disponibles sur cette architecture. Pas de date de fin de maintenance confirmée ici.",
+        "en": "32-bit images exist, but some modern software is no longer available for that architecture. No confirmed end-of-support date here."
+      },
+      "support": {
+        "standard_end": null,
+        "lts_end": null
+      },
+      "requirements": []
+    },
+    {
+      "id": "opensuse-tumbleweed",
+      "name": "openSUSE Tumbleweed",
+      "family": "openSUSE",
+      "version": "Rolling",
+      "channel": "rolling",
+      "desktops": [
+        "GNOME",
+        "KDE Plasma"
+      ],
+      "architectures": [
+        "x86-64",
+        "x86",
+        "ARM64"
+      ],
+      "architecture_scope": "installer",
+      "official_url": "https://get.opensuse.org/tumbleweed/",
+      "sources": [
+        "https://get.opensuse.org/tumbleweed/"
+      ],
+      "description": {
+        "fr": "Distribution à mises à jour continues avec plusieurs choix de bureau.",
+        "en": "Continuously updated distribution with a choice of desktops."
+      },
+      "notes": {
+        "fr": "L'image PC 32 bits vise i686 ; l'image ARM64 vise des appareils UEFI. Utiliser les médias d'installation officiels ; vérifier le matériel exact.",
+        "en": "The 32-bit PC image targets i686; ARM64 images target UEFI devices. Use official installation media and verify the exact hardware."
+      },
+      "support": {
+        "standard_end": null,
+        "lts_end": null
+      },
+      "requirements": []
+    },
+    {
+      "id": "arch",
+      "name": "Arch Linux",
+      "family": "Arch",
+      "version": "Rolling",
+      "channel": "rolling",
+      "desktops": [
+        "Custom"
+      ],
+      "architectures": [
+        "x86-64"
+      ],
+      "architecture_scope": "installer",
+      "official_url": "https://archlinux.org/download/",
+      "sources": [
+        "https://archlinux.org/download/",
+        "https://archlinux.org/about/"
+      ],
+      "description": {
+        "fr": "Distribution à mises à jour continues, installation de base à configurer.",
+        "en": "Rolling distribution installed as a minimal, user-configured base."
+      },
+      "notes": {
+        "fr": "Aucun bureau graphique présélectionné ; installation et maintenance demandent de l'autonomie. Le projet officiel vise le x86-64.",
+        "en": "No desktop is preselected; installation and maintenance require independent configuration. The official project targets x86-64."
+      },
+      "support": {
+        "standard_end": null,
+        "lts_end": null
+      },
+      "requirements": []
+    },
+    {
+      "id": "bazzite",
+      "name": "Bazzite",
+      "family": "Fedora",
+      "version": "Stable",
+      "channel": "image",
+      "desktops": [
+        "GNOME",
+        "KDE Plasma"
+      ],
+      "architectures": [
+        "x86-64"
+      ],
+      "architecture_scope": "desktop",
+      "official_url": "https://bazzite.gg/",
+      "sources": [
+        "https://bazzite.gg/",
+        "https://docs.bazzite.gg/Gaming/Hardware_compatibility_for_gaming/"
+      ],
+      "description": {
+        "fr": "Système orienté jeu vidéo et usage quotidien, basé sur des mises à jour par images.",
+        "en": "Image-updated system focused on gaming and everyday use."
+      },
+      "notes": {
+        "fr": "Vérifier la variante GPU dans le sélecteur officiel, UEFI et Vulkan 1.3. Les exigences de stockage concernent un SSD interne et du stockage libre ; ne pas supposer que la capacité totale est disponible.",
+        "en": "Check the GPU variant in the official selector, UEFI and Vulkan 1.3. Storage requirements refer to free space on an internal SSD, not total drive capacity."
+      },
+      "support": {
+        "standard_end": null,
+        "lts_end": null
+      },
+      "requirements": [
+        {
+          "metric": "ram",
+          "value": 8,
+          "unit": "GB",
+          "level": "minimum",
+          "source": "https://docs.bazzite.gg/Gaming/Hardware_compatibility_for_gaming/"
+        },
+        {
+          "metric": "free_storage",
+          "value": 50,
+          "unit": "GB",
+          "level": "minimum",
+          "source": "https://docs.bazzite.gg/Gaming/Hardware_compatibility_for_gaming/"
+        },
+        {
+          "metric": "cpu_cores",
+          "value": 4,
+          "unit": "cores",
+          "level": "minimum",
+          "source": "https://docs.bazzite.gg/Gaming/Hardware_compatibility_for_gaming/"
+        },
+        {
+          "metric": "cpu_clock",
+          "value": 2,
+          "unit": "GHz",
+          "level": "minimum",
+          "source": "https://docs.bazzite.gg/Gaming/Hardware_compatibility_for_gaming/"
+        },
+        {
+          "metric": "free_storage",
+          "value": 120,
+          "unit": "GB",
+          "level": "recommended",
+          "source": "https://docs.bazzite.gg/Gaming/Hardware_compatibility_for_gaming/"
+        }
+      ]
+    }
+  ]
+}

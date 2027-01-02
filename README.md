@@ -1,38 +1,100 @@
-# TuxAdvisor
+# TuxAdvisor Community 0.7.0
 
-**0.1-dev · [Français](#français) · [MIT](LICENSE)**
+Prototype d'inventaire matériel en vue d'une migration Linux. Windows et Linux, Python 3.10+. **Aucune modification de partition, du firmware ou des paramètres système.** Le catalogue des distributions est disponible hors ligne. Le moteur de recommandation et les pistes d’amélioration fonctionnent hors ligne, sans certifier la compatibilité.
 
-TuxAdvisor helps people prepare for a move to Linux. This first command-line prototype inventories the computer it runs on. Distribution selection, upgrades and USB preparation are planned.
+## Nouveautés 0.7.0
 
-## Quick start
+- Quatrième onglet **Optimisations** : pistes pour la RAM, le stockage, le CPU, le GPU et l’architecture selon l’usage prévu.
+- Aucune estimation de slots libres, de capacité maximale, de type de disque inconnu ou de compatibilité physique. Les repères de RAM (8/16 GiB selon l’usage) sont indicatifs, pas des minima de distribution.
+- Conseils bilingues et hors ligne, fondés sur le dernier inventaire. Le profil de cet onglet peut être sélectionné indépendamment de celui des recommandations de distributions.
+- CLI : `python3 -m tuxadvisor --upgrades --usage gaming --lang fr` (sans Tkinter). Sur Windows : `py -3 -m tuxadvisor --upgrades --usage gaming`.
+- Tests automatisés et fiche de validation [0.7](docs/validation-v07.md). Pas de changement de licence ni de schéma d'export.
 
-Use Python 3.10+ from the repository root. No third-party packages or administrator privileges are required. Windows uses Windows PowerShell and CIM. Linux support is experimental.
+## Nouveautés 0.6.0
 
-```powershell
-git clone https://github.com/gdwggkp6zb-oss/TuxAdvisor.git
+Troisième onglet : recommandations hors ligne, score heuristique sur 100 et explications bilingues. Les seuils minimum documentés et architectures non proposées excluent une fiche. Les autres résultats restent à vérifier, jamais certifiés compatibles. Espace libre saisi manuellement en Go décimaux ; fréquence CPU non évaluée. Le catalogue desktop ne permet pas une recommandation serveur spécifique. Les usages général et multimédia utilisent le classement généraliste. Vérifier les pilotes, Secure Boot et le modèle exact, notamment ARM64. Les données du catalogue 0.5 sont conservées sans nouvelle vérification. Voir docs/recommendations.md.
+
+## Nouveautés 0.5.0
+
+- Deux onglets : **Matériel** et **Distributions Linux**, disponibles en français et anglais.
+- 14 fiches de distributions/éditions, dont des solutions pour PC 32 bits, ARM64 et gaming.
+- Recherche et filtres combinables : architecture proposée, bureau, cycle de publication.
+- Fiches détaillées : sources officielles, dates de support publiées quand connues, exigences matérielles documentées, limites d'architecture.
+- Catalogue local JSON versionné avec date de vérification ; indicateur de vieillissement à 90 jours.
+- Correctif 0.4.1 conservé : hauteur des lignes calculée sur la police réelle, colonnes ajustées et défilement. Les onglets d’inventaire et de catalogue réutilisent ce principe.
+
+Le catalogue ne détermine pas automatiquement la compatibilité avec ton PC. Il ne garantit pas les pilotes, le démarrage ou les périphériques. Les informations sans source suffisante restent inconnues, non estimées. Les liens officiels s'ouvrent seulement à la demande ; aucune ISO n'est téléchargée par TuxAdvisor.
+
+## Démarrer l'interface graphique
+
+Cloner le dépôt GitHub ou décompresser l'archive source dans un dossier neuf. Pour récupérer la branche de test 0.7 :
+
+```sh
+git clone --branch dev/0.7 https://github.com/gdwggkp6zb-oss/TuxAdvisor.git
 cd TuxAdvisor
-py -3 -m tuxadvisor --lang en
 ```
 
-On Linux, use `python3 -m tuxadvisor --lang en` after cloning. The report stays in the terminal. Review hardware details before sharing them publicly.
+- **Windows** : double-cliquer sur `Lancer-Interface.cmd` (Python 3.10+ avec Tcl/Tk, option habituelle de l'installateur Python).
+- **Linux** : ouvrir un terminal dans le dossier décompressé et exécuter :
 
-Windows reports installed memory when all module capacities are available. Linux reports usable memory and PCI graphics IDs. Unknown means the value could not be established. In a VM or WSL, results describe the environment visible to the process.
+  ```sh
+  sh Lancer-Interface.sh
+  ```
 
-[Scope, validation and roadmap](docs/plan.md)
+  Ubuntu/Kubuntu/Debian : si Tkinter manque, installer le paquet correspondant à Python avec `sudo apt install python3-tk`. La collecte elle-même ne demande jamais de droits administrateur. Sous d'autres distributions, le nom du paquet peut varier.
 
-## Français
+Cliquer sur **Analyser le matériel**. Les informations sont présentées par catégories ; les deux boutons d'export sont activés après une analyse réussie. Choisir Français ou English change la langue sans relancer la collecte.
 
-TuxAdvisor aide à préparer une migration vers Linux. Ce prototype en ligne de commande affiche l’inventaire du PC. Le choix de la distribution, les conseils matériels et la préparation USB sont prévus pour la suite.
+Les rapports restent locaux. Choisir un nouveau nom de fichier : l'outil refuse un remplacement de fichier existant. Vérifier le contenu avant de le partager.
 
-Avec Git et Python 3.10 ou plus récent, reprends les deux premières commandes ci-dessus, puis lance le programme depuis le dossier TuxAdvisor.
+## Ligne de commande (conservée)
 
-| Système | Inventaire | Tests |
-| --- | --- | --- |
-| Windows 11 | `py -3 -m tuxadvisor` | `py -3 -m unittest discover -s tests -v` |
-| Linux expérimental | `python3 -m tuxadvisor` | `python3 -m unittest discover -s tests -v` |
+```sh
+sh Lancer-TuxAdvisor.sh
+sh Lancer-TuxAdvisor.sh --lang en
+sh Lancer-TuxAdvisor.sh --export rapport.json
+sh Lancer-TuxAdvisor.sh --compare rapport03.json rapport04.json
+```
 
-Aucune bibliothèque externe ni élévation de privilèges nécessaire. Le rapport reste dans le terminal. Relis-le avant tout partage public.
+Sous Windows, remplacer `sh Lancer-TuxAdvisor.sh` par `Lancer-TuxAdvisor.cmd` (cmd.exe) ou `py -3 -m tuxadvisor` (PowerShell). L'option `--gui` ouvre aussi l'interface ; `--version` affiche la version. Le mode CLI n'a pas besoin de Tkinter.
 
-Sous Windows, PowerShell interroge CIM pour identifier les composants et additionner la capacité des barrettes. Sous Linux, la RAM correspond à la mémoire utilisable et les cartes graphiques apparaissent sous forme d’identifiants PCI. « Inconnu » indique une donnée indisponible. Dans WSL ou une machine virtuelle, seuls les composants exposés au système invité sont visibles.
+## Consulter le catalogue sans interface graphique
 
-[Cahier des charges, validation et feuille de route](docs/plan.md)
+```sh
+sh Lancer-TuxAdvisor.sh --catalog
+sh Lancer-TuxAdvisor.sh --catalog --arch ARM64 --desktop GNOME
+sh Lancer-TuxAdvisor.sh --catalog --search gaming --lang en
+sh Lancer-TuxAdvisor.sh --catalog --detail debian-13
+sh Lancer-TuxAdvisor.sh --catalog-json --arch x86
+```
+
+Filtres combinables : `--arch`, `--desktop`, `--channel` (lts, stable, regular, rolling, image), `--search`. `--catalog-json` imprime les fiches filtrées en JSON, sans lancer l'inventaire. Sous Windows, utiliser `Lancer-TuxAdvisor.cmd` ou `py -3 -m tuxadvisor`.
+
+Une fiche ayant une date de fin de maintenance dépassée le signale ; les fiches sans date fixe invitent à vérifier la politique officielle. Un catalogue de plus de 90 jours affiche un rappel de vérification. Pour le programme de maintenance des données, voir [catalogue](docs/catalogue.md).
+
+## Interpréter le rapport
+
+- **RAM installée** : somme des modules si la source physique fournit toutes leurs capacités. Sur Linux, la lecture DMI avec `dmidecode` est tentée sans élévation de privilèges ; si indisponible, la valeur reste inconnue. Aucune estimation par arrondi.
+- **RAM utilisable** : mémoire totale visible par le système. **RAM disponible** : capacité disponible au moment de la mesure. Elle fluctue pendant l'utilisation ; ce n'est pas un changement matériel. Les exports utilisent des octets et gardent le champ historique `ram` (Windows : installée ; Linux : utilisable).
+- **Distribution** : identification de base via os-release ; le bureau et la session sont séparés. La variante Kubuntu est signalée si le bureau KDE et le méta-paquet kubuntu-desktop sont détectés sur Ubuntu. Cela ne prouve pas l'origine de l'installation. GNOME/KDE seuls ne permettent pas de déduire une distribution.
+- **GPU** : rôles iGPU/dGPU et type SSD/HDD estimés à partir des informations accessibles. La VRAM dépend du pilote.
+- **Démarrage et Secure Boot** : une valeur inconnue n'est pas synonyme de désactivé.
+- **Architecture** : détectée séparément de celle de Python ; elle ne garantit pas la compatibilité Linux.
+
+Les outils système facultatifs lspci, lsblk, nvidia-smi, dmidecode et dpkg-query enrichissent la collecte Linux s'ils sont disponibles et accessibles. Aucun n'est installé automatiquement. Sous Windows, PowerShell/CIM et les API système sont utilisés. Une VM ou WSL peut masquer le matériel réel.
+
+Les rapports JSON restent au schéma 1, avec des champs facultatifs supplémentaires compatibles avec les exports 0.3. Les différences de rapports sont brutes, y compris les valeurs momentanées de mémoire et l'ordre des disques.
+
+## English
+
+Extract the complete ZIP; run `Lancer-Interface.cmd` on Windows or `sh Lancer-Interface.sh` on Linux. Python 3.10+ with Tkinter is required for the GUI (on Debian/Ubuntu, install python3-tk if needed). CLI remains available without Tk. Scan, switch language and export local JSON/TXT reports. Unknown data is never guessed. Installed, usable and currently available memory are separate measurements.
+
+## Développement
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+Windows : `py -3 -m unittest discover -s tests -v`. Le test de l'interface nécessite une session graphique, sinon il est explicitement ignoré. Voir le [plan](docs/plan.md), l'[architecture](docs/architecture.md) et les [tests manuels V0.5](docs/validation-v05.md).
+
+Licence Community : [MIT](LICENSE). Le développement de macOS est différé. Cette version est un prototype, non un installateur final.
