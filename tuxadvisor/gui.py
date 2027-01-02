@@ -14,6 +14,7 @@ from .hardware import runtime
 from .inventory import collect
 from .presentation import sections, report
 from .export import save
+from .portable import initial_directory
 
 COPY = {
     "fr": dict(subtitle="Inventaire matériel et catalogue Linux", hardware_tab="Matériel", catalog_tab="Distributions Linux", scan="Analyser le matériel",
@@ -249,7 +250,7 @@ class InventoryWindow:
         words = COPY[self.lang]
         path = filedialog.asksaveasfilename(parent=self.root,
             title=words["file"], initialfile=f"TuxAdvisor-{__version__}{suffix}",
-            defaultextension=suffix, filetypes=[(suffix.upper()[1:], "*" + suffix)])
+            defaultextension=suffix, filetypes=[(suffix.upper()[1:], "*" + suffix)], **initial_directory("Rapports"))
         if not path:
             return
         data, system, python_arch = self.snapshot

@@ -2,6 +2,7 @@
 import tkinter as tk
 from tkinter import ttk, font as tkfont, messagebox
 import webbrowser
+from .portable import open_browser, initial_directory
 
 from .catalog import (ARCHITECTURES, CHANNELS, CatalogError, compact_list, display_desktop,
                       entry_text, filter_entries, freshness_text, load_catalog,
@@ -196,7 +197,7 @@ class CatalogPane(ttk.Frame):
         e=entry or self.selected()
         if e:
             try:
-                if not webbrowser.open(e["official_url"]):
+                if not open_browser(e["official_url"], fallback=webbrowser.open):
                     raise OSError("Browser unavailable")
             except (OSError,webbrowser.Error):
                 messagebox.showerror("TuxAdvisor",WORDS[self.lang]["open_error"],parent=self.winfo_toplevel())
