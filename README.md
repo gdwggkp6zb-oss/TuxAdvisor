@@ -4,7 +4,7 @@ Prototype d'inventaire matériel en vue d'une migration Linux. Windows et Linux,
 
 ## Nouveautés 0.9.0 — Portable
 
-- Archive USB autonome commune : Windows x64, Linux x64 et Linux x86 (32 bits), Python et Tcl/Tk inclus ; ouvrir le lanceur du système sans installer Python.
+- Archive USB autonome commune : Windows x64 et Linux x64, Linux x86 (32 bits) si la compilation expérimentale réussit ; Python et Tcl/Tk inclus ; ouvrir le lanceur du système sans installer Python.
 - Les rapports et les ISO sont proposés dans des dossiers de la clé ; l'utilisateur choisit toujours le fichier ou le dossier à enregistrer.
 - Les binaires sont construits nativement par GitHub Actions et testés. Voir [mode d'emploi portable, limites et licences](docs/portable.md).
 - Priorité donnée aux essais multi-machines. La création de clés bootables est reportée à 0.9.1, avec protections explicites. Aucune écriture brute de disque.

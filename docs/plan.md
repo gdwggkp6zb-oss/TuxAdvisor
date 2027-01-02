@@ -14,7 +14,7 @@ Objectif : aider à choisir, vérifier et préparer une installation Linux sur u
 | 0.7 | Pistes d’améliorations matérielles hors ligne et validation |
 | 0.8.1 | Couverture ISO du catalogue, accès direct depuis les recommandations, repli officiel |
 | 0.8 | Téléchargement HTTPS et vérification SHA-256 des images ISO |
-| 0.9.0 | Portable Windows x64, Linux x64/x86, emballage du runtime, essais sur clé USB |
+| 0.9.0 | Portable Windows x64, Linux x64, Linux x86 expérimental, emballage du runtime, essais sur clé USB |
 | 0.9.1 | Préparation de clés USB avec confirmation explicite du support, protection de la clé contenant TuxAdvisor, aucun effacement implicite |
 | 0.9.2 | Corrections issues des tests multi-machines |
 | 1.0 | Première version stable après validation et packaging par plateforme |

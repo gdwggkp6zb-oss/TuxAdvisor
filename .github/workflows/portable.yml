@@ -8,6 +8,7 @@ permissions:
 jobs:
   linux:
     runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.target == 'Linux-x86' }}
     strategy:
       fail-fast: false
       matrix:

@@ -6,10 +6,19 @@ import sys
 
 root = Path(__file__).resolve().parents[1]
 output = Path(sys.argv[1]).resolve()
+available = []
 for name, exe in (("Windows-x64", "TuxAdvisor.exe"), ("Linux-x64", "TuxAdvisor"), ("Linux-x86", "TuxAdvisor")):
     binary = output / name / exe
-    if not binary.is_file() or binary.stat().st_size < 1_000_000:
+    if not binary.is_file():
+        if name == "Linux-x86":
+            print("Linux-x86 absent: experimental build not validated; not distributed.")
+            continue
         raise SystemExit(f"Missing native build: {binary}")
+    if binary.stat().st_size < 1_000_000:
+        raise SystemExit(f"Invalid native build: {binary}")
+    available.append(name)
+(output / "PLATEFORMES.txt").write_text("Binaires validés / Validated binaries:\n" + "\n".join(available) + "\n",
+                                      encoding="utf-8")
 for name in ("Rapports", "ISO"):
     directory = output / name
     directory.mkdir(exist_ok=True)
